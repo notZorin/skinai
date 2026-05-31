@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}SkinAI — AI-Powered Skin Cancer Detection{% endblock %}
+{% block meta_description %}Advanced AI skin cancer detection using VGG16 deep learning. Analyze dermoscopy images and get instant classification with confidence metrics.{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}AI-powered skin lesion analysis and classification{% endblock %}
+
+{% block content %}
+
+<!-- Medical Disclaimer -->
+<div class="disclaimer-banner" id="disclaimer-banner">
+    <span class="icon">⚠️</span>
+    <div>
+        <strong>Medical Disclaimer:</strong>
+        SkinAI is an educational and screening aid powered by artificial intelligence. It is <strong>not</strong> a substitute for professional medical diagnosis, treatment, or advice. Always consult a board-certified dermatologist or qualified healthcare provider for any medical concerns. Do not make clinical decisions based solely on this tool's output.
+    </div>
+    <button class="disclaimer-close" aria-label="Dismiss disclaimer">&times;</button>
+</div>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-badge">
+        <span class="dot"></span>
+        AI-Powered Analysis
+    </div>
+    <h2>Advanced Skin Lesion<br>Detection & Classification</h2>
+    <p>
+        Leveraging VGG16 deep learning to analyze dermoscopy images across
+        7 clinical categories. Get instant AI-powered risk assessment with
+        confidence metrics and explainability insights.
+    </p>
+    <div class="hero-actions">
+        <a href="{{ url_for('analysis.analysis_page') }}" class="btn btn-white btn-lg" id="hero-cta-analyze">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            Start Analysis
+        </a>
+        <a href="#how-it-works" class="btn btn-outline-white btn-lg">
+            Learn How It Works
+        </a>
+    </div>
+</section>
+
+<!-- Session Stats (only shown if user has history) -->
+{% if stats.total_scans > 0 %}
+<section style="margin-top: var(--space-xl);">
+    <h3 class="section-title">Session Overview</h3>
+    <div class="stats-grid">
+        <div class="card stat-card card-interactive">
+            <div class="stat-icon blue">🔬</div>
+            <div class="stat-value">{{ stats.total_scans }}</div>
+            <div class="stat-label">Total Scans</div>
+        </div>
+        <div class="card stat-card card-interactive">
+            <div class="stat-icon green">✓</div>
+            <div class="stat-value">{{ stats.benign_count }}</div>
+            <div class="stat-label">Benign</div>
+        </div>
+        <div class="card stat-card card-interactive">
+            <div class="stat-icon red">⚠</div>
+            <div class="stat-value">{{ stats.malignant_count }}</div>
+            <div class="stat-label">Malignant / Pre-cancerous</div>
+        </div>
+        <div class="card stat-card card-interactive">
+            <div class="stat-icon orange">📊</div>
+            <div class="stat-value">{{ stats.avg_confidence }}%</div>
+            <div class="stat-label">Avg. Confidence</div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- How It Works -->
+<section id="how-it-works" style="margin-top: var(--space-2xl);">
+    <h3 class="section-title with-line">How It Works</h3>
+    <div class="steps-grid">
+        <div class="card step-card card-interactive">
+            <div class="step-number">1</div>
+            <div class="step-icon">📤</div>
+            <h3>Upload Image</h3>
+            <p>
+                Drag and drop or select a dermoscopy image.
+                Supports JPG, PNG, BMP, and WebP formats up to 16 MB.
+            </p>
+        </div>
+        <div class="card step-card card-interactive">
+            <div class="step-number">2</div>
+            <div class="step-icon">🧠</div>
+            <h3>AI Analysis</h3>
+            <p>
+                Our VGG16 deep learning model analyzes the image,
+                evaluating texture, color, borders, and structural patterns.
+            </p>
+        </div>
+        <div class="card step-card card-interactive">
+            <div class="step-number">3</div>
+            <div class="step-icon">📋</div>
+            <h3>Get Results</h3>
+            <p>
+                Receive a detailed classification with confidence metrics,
+                risk assessment, and AI explainability insights.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Technology -->
+<section style="margin-top: var(--space-2xl);">
+    <h3 class="section-title with-line">The Technology</h3>
+    <div class="stats-grid">
+        <div class="card card-interactive" style="padding: var(--space-xl);">
+            <h4 style="font-weight: 700; margin-bottom: var(--space-sm); color: var(--color-text);">🏗️ VGG16 Architecture</h4>
+            <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.6;">
+                Pre-trained on ImageNet with transfer learning and fine-tuning on dermoscopy datasets for skin lesion classification.
+            </p>
+        </div>
+        <div class="card card-interactive" style="padding: var(--space-xl);">
+            <h4 style="font-weight: 700; margin-bottom: var(--space-sm); color: var(--color-text);">🎯 7-Class Detection</h4>
+            <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.6;">
+                Classifies lesions across 7 categories including melanoma, basal cell carcinoma, melanocytic nevus, and more.
+            </p>
+        </div>
+        <div class="card card-interactive" style="padding: var(--space-xl);">
+            <h4 style="font-weight: 700; margin-bottom: var(--space-sm); color: var(--color-text);">💡 Explainable AI</h4>
+            <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.6;">
+                Provides clinical context using the ABCDE criteria framework, helping users understand the model's reasoning.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ABCDE Criteria -->
+<section style="margin-top: var(--space-2xl);">
+    <h3 class="section-title with-line">ABCDE Screening Criteria</h3>
+    <p class="section-subtitle" style="margin-top: var(--space-sm); margin-bottom: var(--space-lg);">
+        The gold standard for clinical skin lesion screening used by dermatologists worldwide.
+    </p>
+    <div class="abcde-grid">
+        <div class="card abcde-card">
+            <div class="abcde-letter">A</div>
+            <div class="abcde-title">Asymmetry</div>
+            <div class="abcde-desc">One half of the mole doesn't match the other half in shape, color, or thickness.</div>
+        </div>
+        <div class="card abcde-card">
+            <div class="abcde-letter">B</div>
+            <div class="abcde-title">Border</div>
+            <div class="abcde-desc">Edges are irregular, ragged, notched, or blurred rather than smooth and even.</div>
+        </div>
+        <div class="card abcde-card">
+            <div class="abcde-letter">C</div>
+            <div class="abcde-title">Color</div>
+            <div class="abcde-desc">Color is not uniform. May include shades of brown, black, red, white, or blue.</div>
+        </div>
+        <div class="card abcde-card">
+            <div class="abcde-letter">D</div>
+            <div class="abcde-title">Diameter</div>
+            <div class="abcde-desc">Spot is larger than 6mm across (about the size of a pencil eraser).</div>
+        </div>
+        <div class="card abcde-card">
+            <div class="abcde-letter">E</div>
+            <div class="abcde-title">Evolution</div>
+            <div class="abcde-desc">The mole is changing in size, shape, color, or exhibiting new symptoms.</div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

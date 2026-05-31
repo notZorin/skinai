@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Session History — SkinAI{% endblock %}
+{% block meta_description %}View your session's skin lesion analysis history.{% endblock %}
+
+{% block page_title %}Session History{% endblock %}
+{% block page_subtitle %}Your analysis results from this session{% endblock %}
+
+{% block content %}
+
+{% if history|length > 0 %}
+
+<!-- Stats Row -->
+<div class="stats-grid" style="margin-bottom: var(--space-xl);">
+    <div class="card stat-card">
+        <div class="stat-icon blue">🔬</div>
+        <div class="stat-value">{{ stats.total_scans }}</div>
+        <div class="stat-label">Total Scans</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-icon green">✓</div>
+        <div class="stat-value">{{ stats.benign_count }}</div>
+        <div class="stat-label">Benign ({{ stats.benign_pct }}%)</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-icon red">⚠</div>
+        <div class="stat-value">{{ stats.malignant_count }}</div>
+        <div class="stat-label">Malignant ({{ stats.malignant_pct }}%)</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-icon orange">📊</div>
+        <div class="stat-value">{{ stats.avg_confidence }}%</div>
+        <div class="stat-label">Avg. Confidence</div>
+    </div>
+</div>
+
+<!-- History Header -->
+<div class="history-header">
+    <h3 class="section-title" style="margin-bottom: 0;">Recent Analyses</h3>
+    <form action="{{ url_for('results.clear_history_route') }}"
+          method="POST"
+          data-confirm="Clear all {{ history|length }} prediction(s) from history?">
+        <button type="submit" class="btn btn-danger btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Clear History
+        </button>
+    </form>
+</div>
+
+<!-- History List -->
+<div class="history-list">
+    {% for item in history %}
+    <a href="{{ url_for('results.results_page', prediction_id=item.prediction_id) }}"
+       class="card history-item card-interactive">
+        <img src="{{ url_for('static', filename=item.image_path.replace('static/', '')) }}"
+             alt="Analyzed lesion"
+             class="history-thumb"
+             onerror="this.style.display='none'">
+        <div class="history-details">
+            <h4>
+                {{ item.class_name }}
+                <span class="risk-badge {{ 'benign' if item.risk_level == 'Benign' else 'malignant' }}" style="font-size: var(--font-size-xs); padding: 2px 8px; margin-left: 8px;">
+                    {{ item.risk_level }}
+                </span>
+            </h4>
+            <p>{{ item.risk_detail }} · {{ item.timestamp }} · {{ item.inference_time_ms }}ms</p>
+        </div>
+        <div class="history-confidence">
+            <div class="value">{{ item.confidence }}%</div>
+            <div class="label">confidence</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+{% else %}
+
+<!-- Empty State -->
+<div class="card empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No Analyses Yet</h3>
+    <p>
+        You haven't analyzed any images in this session.
+        Upload a dermoscopy image to get started with AI-powered skin lesion classification.
+    </p>
+    <a href="{{ url_for('analysis.analysis_page') }}" class="btn btn-primary btn-lg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+            <path d="M11 8v6M8 11h6"/>
+        </svg>
+        Start Your First Analysis
+    </a>
+</div>
+
+{% endif %}
+
+{% endblock %}

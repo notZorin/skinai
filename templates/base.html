@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SkinAI — AI Skin Cancer Detection{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}AI-powered skin cancer detection platform using deep learning. Upload dermoscopy images for instant classification and risk assessment.{% endblock %}">
+
+    <!-- Preconnect for Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
+</head>
+<body>
+    <div class="app-layout">
+
+        <!-- Mobile Nav Toggle -->
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 12h18M3 6h18M3 18h18"/>
+            </svg>
+        </button>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">S</div>
+                <div class="sidebar-brand-text">
+                    <h1>SkinAI</h1>
+                    <span>Detection Platform</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('home.index') }}"
+                   class="nav-link {% if request.endpoint == 'home.index' %}active{% endif %}"
+                   id="nav-home">
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                    </span>
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('analysis.analysis_page') }}"
+                   class="nav-link {% if request.endpoint in ['analysis.analysis_page', 'analysis.analyze'] %}active{% endif %}"
+                   id="nav-analysis">
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="M21 21l-4.35-4.35"/>
+                            <path d="M11 8v6M8 11h6"/>
+                        </svg>
+                    </span>
+                    Analysis
+                </a>
+
+                <a href="{{ url_for('results.history_page') }}"
+                   class="nav-link {% if request.endpoint in ['results.history_page', 'results.results_page'] %}active{% endif %}"
+                   id="nav-history">
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </span>
+                    History
+                </a>
+
+                {% if current_user.is_authenticated %}
+                <div style="margin-top: var(--space-lg); border-top: 1px solid var(--color-border); padding-top: var(--space-md);">
+                    <div style="padding: 0 var(--space-md) var(--space-sm); font-size: var(--font-size-xs); color: var(--color-text-tertiary); text-transform: uppercase; font-weight: 600;">
+                        Logged in as {{ current_user.username }}
+                    </div>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-link">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                        </span>
+                        Log Out
+                    </a>
+                </div>
+                {% else %}
+                <div style="margin-top: var(--space-lg); border-top: 1px solid var(--color-border); padding-top: var(--space-md);">
+                    <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                <polyline points="10 17 15 12 10 7"></polyline>
+                                <line x1="15" y1="12" x2="3" y2="12"></line>
+                            </svg>
+                        </span>
+                        Log In
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="nav-link {% if request.endpoint == 'auth.register' %}active{% endif %}">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5.5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="8.5" cy="7" r="4"></circle>
+                                <line x1="20" y1="8" x2="20" y2="14"></line>
+                                <line x1="23" y1="11" x2="17" y2="11"></line>
+                            </svg>
+                        </span>
+                        Register
+                    </a>
+                </div>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+                    <span>🌙 Dark Mode</span>
+                    <div class="toggle-switch"></div>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% if show_error is defined and show_error %}
+                <!-- Error Page -->
+                <div class="page-body">
+                    <div class="error-page">
+                        <div class="error-code">{{ error_code }}</div>
+                        <h3>{{ error_title }}</h3>
+                        <p>{{ error_message }}</p>
+                        <a href="{{ url_for('home.index') }}" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <path d="M19 12H5M12 19l-7-7 7-7"/>
+                            </svg>
+                            Back to Home
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Page Header -->
+                <header class="page-header">
+                    <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+                    <p>{% block page_subtitle %}{% endblock %}</p>
+                </header>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {% if category == 'error' %}✕{% elif category == 'success' %}✓{% elif category == 'warning' %}⚠{% else %}ℹ{% endif %}
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <!-- Page Body -->
+                <div class="page-body">
+                    {% block content %}{% endblock %}
+                </div>
+
+                <!-- Footer -->
+                <footer class="page-footer">
+                    <p>
+                        SkinAI is an educational screening tool and is <strong>not</strong> a substitute for professional medical diagnosis.
+                        Always consult a qualified healthcare provider.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        Powered by VGG16 Deep Learning · Built with Flask
+                    </p>
+                </footer>
+            {% endif %}
+        </main>
+
+    </div>
+
+    <!-- Analyzing Overlay -->
+    <div class="analyzing-overlay" id="analyzing-overlay">
+        <div class="analyzing-card">
+            <div class="spinner"></div>
+            <h3>Analyzing Image</h3>
+            <p>Our AI is examining the dermoscopy image for patterns and features...</p>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
