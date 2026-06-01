@@ -1,9 +1,10 @@
 """
-User model — Native sqlite3 implementation for authentication.
+User model — Native MySQL implementation for authentication.
 """
 
 from __future__ import annotations
 
+import pymysql
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -19,7 +20,9 @@ class User(UserMixin):
     @staticmethod
     def get(user_id):
         db = get_db()
-        user_data = db.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
+        cursor = db.cursor()
+        cursor.execute('SELECT * FROM users WHERE id = %s', (user_id,))
+        user_data = cursor.fetchone()
         if user_data:
             return User(user_data['id'], user_data['username'], user_data['email'], user_data['password_hash'])
         return None
@@ -27,7 +30,9 @@ class User(UserMixin):
     @staticmethod
     def get_by_email(email):
         db = get_db()
-        user_data = db.execute('SELECT * FROM users WHERE email = ?', (email,)).fetchone()
+        cursor = db.cursor()
+        cursor.execute('SELECT * FROM users WHERE email = %s', (email,))
+        user_data = cursor.fetchone()
         if user_data:
             return User(user_data['id'], user_data['username'], user_data['email'], user_data['password_hash'])
         return None
@@ -35,7 +40,9 @@ class User(UserMixin):
     @staticmethod
     def get_by_username(username):
         db = get_db()
-        user_data = db.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
+        cursor = db.cursor()
+        cursor.execute('SELECT * FROM users WHERE username = %s', (username,))
+        user_data = cursor.fetchone()
         if user_data:
             return User(user_data['id'], user_data['username'], user_data['email'], user_data['password_hash'])
         return None
@@ -47,12 +54,12 @@ class User(UserMixin):
         try:
             cursor = db.cursor()
             cursor.execute(
-                'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)',
+                'INSERT INTO users (username, email, password_hash) VALUES (%s, %s, %s)',
                 (username, email, password_hash)
             )
             db.commit()
             return True
-        except sqlite3.IntegrityError:
+        except pymysql.err.IntegrityError:
             return False
 
     def check_password(self, password: str) -> bool:

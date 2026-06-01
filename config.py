@@ -16,7 +16,11 @@ class Config:
     SECRET_KEY: str = os.environ.get(
         "SECRET_KEY", "skinai-dev-key-change-in-production"
     )
-    MAX_CONTENT_LENGTH: int = 16 * 1024 * 1024  # 16 MB upload limit
+    # ── Database ────────────────────────────────────────────────────────
+    MYSQL_HOST: str = os.environ.get("MYSQL_HOST", "127.0.0.1")
+    MYSQL_USER: str = os.environ.get("MYSQL_USER", "root")
+    MYSQL_PASSWORD: str = os.environ.get("MYSQL_PASSWORD", "")
+    MYSQL_DB: str = os.environ.get("MYSQL_DB", "skinai")
 
     # ── File Upload ─────────────────────────────────────────────────────
     UPLOAD_FOLDER: str = os.path.join("static", "uploads")
