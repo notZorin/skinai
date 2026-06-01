@@ -21,7 +21,7 @@ An AI-powered web application that analyzes dermoscopy images and classifies ski
 |---|---|
 | Backend | Python + Flask |
 | AI Model | VGG16 (Transfer Learning + Fine-Tuning) |
-| Database | SQLite |
+| Database | MySQL |
 | Frontend | HTML + Vanilla CSS |
 
 ---
@@ -51,7 +51,12 @@ pip install -r requirements.txt
 ### 4. Add the Model
 Download the trained VGG16 `.h5` model and place it in the `model/` directory. Ensure the filename is `vgg16_malignant_benign.h5`. 
 
-### 5. Run the Application
+### 5. Setup MySQL Database
+Ensure you have a local MySQL server running (e.g., via XAMPP or WAMP) on port 3306. By default, the application connects using the user `root` with no password. It will automatically create the `skinai` database and `users` table for you.
+
+*(To use different credentials, update the variables in `config.py`).*
+
+### 6. Run the Application
 ```bash
 python app.py
 ```
